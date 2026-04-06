@@ -1,0 +1,15 @@
+{
+  "name": "video-toolkit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Angular + Node video upload, convert, and compress",
+  "scripts": {
+    "install:all": "npm install && cd client && npm install && cd ../server && npm install",
+    "client": "cd client && npm start -- --open",
+    "server": "cd server && node index.js",
+    "dev": "concurrently -n server,client -c blue,green \"npm run server\" \"npm run client\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

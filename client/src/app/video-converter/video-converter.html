@@ -1,0 +1,139 @@
+<div class="page">
+  <header class="header">
+    <div class="lang-row">
+      <span class="lang-label">{{ t("language") }}</span>
+      <button type="button" class="lang-btn" [class.active]="lang() === 'en'" (click)="setLanguage('en')">EN</button>
+      <button type="button" class="lang-btn" [class.active]="lang() === 'it'" (click)="setLanguage('it')">IT</button>
+      <button type="button" class="lang-btn" [class.active]="lang() === 'fr'" (click)="setLanguage('fr')">FR</button>
+      <button type="button" class="lang-btn" [class.active]="lang() === 'es'" (click)="setLanguage('es')">ES</button>
+      <button type="button" class="lang-btn" [class.active]="lang() === 'pt'" (click)="setLanguage('pt')">PT</button>
+    </div>
+    <h1>{{ t("title") }}</h1>
+    <p class="sub">{{ t("subtitle") }}</p>
+  </header>
+
+  <section
+    class="drop"
+    [class.drop-active]="dragOver()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave()"
+    (drop)="onDrop($event)"
+  >
+    <input
+      type="file"
+      accept="video/*"
+      class="file-input"
+      (change)="onFileSelected($event)"
+      #fileInput
+    />
+    @if (file(); as f) {
+      <p class="file-name">{{ f.name }}</p>
+      <p class="file-meta">{{ (f.size / (1024 * 1024)).toFixed(2) }} MB</p>
+    } @else {
+      <p>{{ t("dropOr") }} <button type="button" class="linkish" (click)="fileInput.click()">{{ t("browse") }}</button></p>
+    }
+  </section>
+
+  <section class="panel">
+    <h2>{{ t("output") }}</h2>
+    <label class="field">
+      <span>{{ t("container") }}</span>
+      <select [(ngModel)]="outputFormat" name="fmt">
+        <option value="mp4">MP4 (H.264 + AAC)</option>
+        <option value="webm">WebM (VP9 + Opus)</option>
+        <option value="mkv">MKV (H.264 + AAC)</option>
+        <option value="mov">MOV (H.264 + AAC)</option>
+        <option value="avi">AVI (H.264 + MP3)</option>
+        <option value="flv">FLV (H.264 + AAC)</option>
+        <option value="3gp">3GP (mobile)</option>
+        <option value="ogv">OGV (Theora + Vorbis)</option>
+      </select>
+    </label>
+
+    <h2>{{ t("sizeControl") }}</h2>
+    <div class="modes">
+      <label class="radio">
+        <input type="radio" name="mode" [(ngModel)]="mode" value="crf" />
+        <span>{{ t("qualityCfr") }}</span>
+        <span class="help">
+          <button type="button" class="help-btn">i</button>
+          <span class="tooltip">{{ t("crfHelp") }}</span>
+        </span>
+      </label>
+      <label class="radio">
+        <input type="radio" name="mode" [(ngModel)]="mode" value="bitrate" />
+        <span>{{ t("maxBitrate") }}</span>
+        <span class="help">
+          <button type="button" class="help-btn">i</button>
+          <span class="tooltip">{{ t("bitrateHelp") }}</span>
+        </span>
+      </label>
+      <label class="radio">
+        <input type="radio" name="mode" [(ngModel)]="mode" value="targetMb" />
+        <span>{{ t("targetSizeApprox") }}</span>
+        <span class="help">
+          <button type="button" class="help-btn">i</button>
+          <span class="tooltip">{{ t("targetHelp") }}</span>
+        </span>
+      </label>
+    </div>
+
+    @if (mode === "crf") {
+      <label class="field">
+        <span>{{ t("crfLabel") }} {{ crf }} - {{ t("crfExplain") }}</span>
+        <input type="range" [min]="crfMin()" [max]="crfMax()" [(ngModel)]="crf" name="crf" />
+      </label>
+    }
+    @if (mode === "bitrate") {
+      <label class="field">
+        <span>{{ t("bitrateLabel") }}</span>
+        <input type="number" [(ngModel)]="bitrateKbps" name="br" min="200" max="50000" />
+      </label>
+    }
+    @if (mode === "targetMb") {
+      <label class="field">
+        <span>{{ t("targetLabel") }}</span>
+        <input type="number" [(ngModel)]="targetMb" name="mb" min="1" max="500" step="0.5" />
+      </label>
+      <p class="hint">{{ t("targetHint") }}</p>
+    }
+
+    <button type="button" class="primary" [disabled]="busy() || !file()" (click)="submit()">
+      @if (busy()) {
+        {{ t("converting") }}
+      } @else {
+        {{ t("convertDownload") }}
+      }
+    </button>
+    @if (busy()) {
+      <div class="progress-wrap">
+        <div class="progress-head">
+          <span>{{ t("progressUpload") }}</span>
+          <strong>{{ uploadPercent() }}%</strong>
+        </div>
+        <progress max="100" [value]="uploadPercent()"></progress>
+
+        @if (phase() === "processing") {
+          <p class="hint">{{ t("progressProcessing") }}</p>
+        }
+
+        <div class="progress-head">
+          <span>{{ t("progressDownload") }}</span>
+          <strong>{{ downloadPercent() }}%</strong>
+        </div>
+        <progress max="100" [value]="downloadPercent()"></progress>
+      </div>
+    }
+
+    @if (error(); as err) {
+      <p class="err">{{ err }}</p>
+    }
+    @if (shareUrl(); as link) {
+      <div class="share-box">
+        <p class="share-title">{{ t("shareLinkReady") }}</p>
+        <a [href]="link" target="_blank" rel="noopener">{{ link }}</a>
+        <button type="button" class="copy-btn" (click)="copyShareLink()">{{ t("copyLink") }}</button>
+      </div>
+    }
+  </section>
+</div>
